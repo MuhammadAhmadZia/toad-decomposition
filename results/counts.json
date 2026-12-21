@@ -1,0 +1,16 @@
+{
+ "rows": 44640,
+ "lgb_fitted": 8640,
+ "lgb_scored": 40320,
+ "cb_fitted": 2160,
+ "seeds": {
+  "breast_cancer": 12,
+  "california_housing": 12,
+  "covertype_binary": 12,
+  "covertype_multiclass": 6,
+  "kin8nm": 12,
+  "kr-vs-kp": 12,
+  "mushroom": 12,
+  "wine_quality": 12
+ }
+}

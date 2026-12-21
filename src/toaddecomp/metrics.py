@@ -19,6 +19,9 @@ def adaptive_ece(y_true, p, n_bins: int = 15) -> float:
 
 
 def score(task: str, y_true, raw) -> dict:
+    if task == "mc":
+        raw = np.asarray(raw, float)
+        return dict(metric=accuracy_score(y_true, raw.argmax(1)), ece=np.nan, brier=np.nan)
     if task == "clf":
         p = 1.0 / (1.0 + np.exp(-np.asarray(raw, float)))
         return dict(metric=accuracy_score(y_true, (p > 0.5).astype(int)),

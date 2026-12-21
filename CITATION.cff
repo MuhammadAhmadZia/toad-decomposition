@@ -8,8 +8,8 @@ authors:
   - given-names: Muhammad Ahmad
     family-names: Zia
     affiliation: University of Lahore
-version: 1.0.0
-date-released: "2026-09-19"
+version: 2.0.0
+date-released: "2026-12-21"
 license: MIT
 abstract: >-
   Replication package separating the contributions of learner,

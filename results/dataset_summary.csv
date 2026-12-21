@@ -1,0 +1,9 @@
+dataset,rows,features,task,task_label,train_rows
+breast_cancer,569,30,clf,binary,364
+kr-vs-kp,3196,36,clf,binary,2044
+mushroom,8124,22,clf,binary,5199
+covertype_binary,581012,54,clf,binary,30000
+covertype_multiclass,581012,54,mc,multiclass (7),30000
+wine_quality,6497,11,mc,multiclass (7),4157
+california_housing,20640,8,reg,regression,13209
+kin8nm,8192,8,reg,regression,5242

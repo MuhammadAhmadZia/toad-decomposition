@@ -1,0 +1,19 @@
+{
+ "enc_header": 139,
+ "enc_models": "1,024",
+ "enc_ref_n": 188,
+ "enc_ref_pct": "18.4",
+ "enc_ref_max": "10.3",
+ "enc_ref_mean": "3.3",
+ "enc_ref_used": "8 or 32",
+ "enc_hyb_n": 160,
+ "enc_hyb_max": "4.0",
+ "thr_kin_max": "18.3",
+ "thr_cal_max": "4.7",
+ "thr_krkp_max": "10.3",
+ "f32_changed": 68,
+ "f32_models": 256,
+ "f32_max": "0.0008",
+ "f32_bench": 3,
+ "thr_rule_sentence": "Under the source rule, the seed-1 models of Section~\\ref{sec:encoder} would be smaller by up to 18.3\\% on kin8nm and 4.7\\% on California Housing, almost all of it from negative thresholds that the rule charges at one bit. On KR-vs-KP the difference reaches 10.3\\%, because LightGBM splits binary features at a threshold just above zero, which the rule here charges at 32 bits; there, and on the other categorical benchmarks, the sizes reported here err on the large side."
+}

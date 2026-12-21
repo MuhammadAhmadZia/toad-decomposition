@@ -25,7 +25,7 @@ import numpy as np
 from .trees import collect, is_leaf, n_internal_leaves, tree_depth, count_nodes
 
 __all__ = ["bits_width", "threshold_width", "reference_bits", "succinct_bits",
-           "dense_bits", "padding_ratio", "kb"]
+           "layout_bits", "dense_bits", "padding_ratio", "kb"]
 
 RANK_OVERHEAD_DEFAULT = 0.25   # space for rank/select support over the bitmap
 
@@ -127,6 +127,49 @@ def succinct_bits(roots, n_input_features,
                 stack.append(node["left_child"])
                 stack.append(node["right_child"])
     return shared + tree_bits
+
+
+def layout_bits(roots, n_input_features, max_depth_cfg,
+                rank_overhead: float = RANK_OVERHEAD_DEFAULT,
+                float_threshold_bits: int = 32, leaf_value_bits: int = 32) -> dict:
+    """All three layouts in one pass, priced tree by tree.
+
+    ``hybrid`` keeps every shared table and, for each tree, stores whichever of
+    the two encodings is smaller, paying one selector bit per tree. It can never
+    exceed the smaller of the two whole-model layouts by more than one bit per
+    tree. ``hybrid_model`` makes the same choice once for the whole model.
+    """
+    thr, n_feat, n_leaf_vals, max_thr, shared = _shared_terms(
+        roots, n_input_features, float_threshold_bits, leaf_value_bits)
+    leaf_ref = bits_width(n_leaf_vals - 1)
+    feat_ref = bits_width(n_feat - 1)
+    leaf_slots = 2 ** max_depth_cfg
+    node_slots = 2 ** max_depth_cfg - 1
+
+    ref_trees = succ_trees = hyb_trees = 0
+    for r in roots:
+        idx_bits = 0
+        n_int = n_leaf = 0
+        stack = [r]
+        while stack:
+            node = stack.pop()
+            if is_leaf(node):
+                n_leaf += 1
+            else:
+                n_int += 1
+                size = max(len(thr[node["split_feature"]]) - 1, 1)
+                idx_bits += bits_width(size)
+                stack.append(node["left_child"])
+                stack.append(node["right_child"])
+        ref_t = leaf_ref * leaf_slots + feat_ref * node_slots + idx_bits
+        succ_t = (int(math.ceil(2 * (n_int + n_leaf) * (1 + rank_overhead)))
+                  + n_leaf * leaf_ref + n_int * feat_ref + idx_bits)
+        ref_trees += ref_t
+        succ_trees += succ_t
+        hyb_trees += min(ref_t, succ_t) + 1
+    ref, succ = shared + ref_trees, shared + succ_trees
+    return dict(reference=ref, succinct=succ, hybrid=shared + hyb_trees,
+                hybrid_model=min(ref, succ) + 1)
 
 
 def dense_bits(roots, bits_per_node: int = 128) -> int:
